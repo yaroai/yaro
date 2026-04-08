@@ -1,13 +1,27 @@
-import { neon } from '@neondatabase/serverless'
+import { neon, Pool } from "@neondatabase/serverless";
 
-let client: ReturnType<typeof neon>
+const connectionString =
+	process.env.DATABASE_URL_DIRECT ?? process.env.DATABASE_URL;
 
-export async function getClient() {
-  if (!process.env.DATABASE_URL) {
-    return undefined
-  }
-  if (!client) {
-    client = await neon(process.env.DATABASE_URL!)
-  }
-  return client
+let client: ReturnType<typeof neon> | undefined;
+let pool: Pool | undefined;
+
+export function getClient() {
+	if (!connectionString) {
+		return undefined;
+	}
+	if (!client) {
+		client = neon(connectionString);
+	}
+	return client;
+}
+
+export function getPool() {
+	if (!connectionString) {
+		return undefined;
+	}
+	if (!pool) {
+		pool = new Pool({ connectionString });
+	}
+	return pool;
 }

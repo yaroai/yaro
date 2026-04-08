@@ -1,0 +1,40 @@
+{
+  "skill_name": "sendblue",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use the Sendblue skill to audit StrongHer Purpose's Sendblue integration and identify the files, env vars, and webhook flow involved in inbound and outbound messaging.",
+      "expected_output": "A repo-specific audit that points to the Sendblue helper, webhook handlers, shared schemas, persistence layer, env vars, and the current send paths without inventing client-side usage.",
+      "files": [],
+      "expectations": [
+        "References the StrongHer-specific Sendblue files under services/mastra and packages/shared.",
+        "Identifies both the receive webhook and the outbound status webhook.",
+        "Mentions the SENDBLUE_* environment variables and MASTRA_PUBLIC_URL.",
+        "Does not recommend moving Sendblue requests into frontend code."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Use the Sendblue skill to propose how to add Sendblue typing indicators to this repository. Explain which official docs pages should be read first and where the new code would belong locally.",
+      "expected_output": "A plan that cites the typing indicator docs path, identifies the local Sendblue helper as the main extension point, and preserves the server-side credential boundary.",
+      "files": [],
+      "expectations": [
+        "Points to the official docs overview or feature pages before proposing code changes.",
+        "Identifies services/mastra/src/sendblue.ts as the primary place for a new helper.",
+        "Notes that Sendblue calls must remain server-side.",
+        "Mentions any relevant webhook or conversation flow touchpoints only if needed."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Use the Sendblue skill to review whether it is safe to change StrongHer Purpose from api.sendblue.co to api.sendblue.com right now.",
+      "expected_output": "A cautious analysis that notices the hostname mismatch between the docs and the repo, treats it as a verification task, and avoids changing production code without upstream confirmation.",
+      "files": [],
+      "expectations": [
+        "Identifies the hostname discrepancy between current docs and local code.",
+        "Recommends verification instead of blindly editing the base URL.",
+        "Explains where the current base URL lives in the repo."
+      ]
+    }
+  ]
+}

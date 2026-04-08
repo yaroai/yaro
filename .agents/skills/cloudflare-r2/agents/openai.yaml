@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cloudflare R2"
+  short_description: "Guide Cloudflare R2 uploads, deletes, and S3 compatibility"
+  default_prompt: "Use Cloudflare R2 patterns for uploads, deletes, and S3 compatibility questions."

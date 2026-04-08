@@ -1,62 +1,82 @@
-import { useEffect, useRef } from 'react'
-import { useLiveQuery } from '@tanstack/react-db'
-
-import { messagesCollection, type Message } from '#/db-collections'
-
-import type { Collection } from '@tanstack/react-db'
+import { useLiveQuery } from "@tanstack/react-db";
+import { useEffect } from "react";
+import { type Message, messagesCollection } from "#/db-collections";
 
 function useStreamConnection(
-  url: string,
-  collection: Collection<any, any, any>,
+	url: string,
+	collection: typeof messagesCollection,
 ) {
-  const loadedRef = useRef(false)
+	useEffect(() => {
+		const controller = new AbortController();
+		let isActive = true;
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (loadedRef.current) return
-      loadedRef.current = true
+		const fetchData = async () => {
+			try {
+				const response = await fetch(url, { signal: controller.signal });
+				if (!response.ok) {
+					throw new Error(
+						`Failed to connect to chat stream: ${response.status}`,
+					);
+				}
 
-      const response = await fetch(url)
-      const reader = response.body?.getReader()
-      if (!reader) {
-        return
-      }
+				const reader = response.body?.getReader();
+				if (!reader) {
+					return;
+				}
 
-      const decoder = new TextDecoder()
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        for (const chunk of decoder
-          .decode(value, { stream: true })
-          .split('\n')
-          .filter((chunk) => chunk.length > 0)) {
-          collection.insert(JSON.parse(chunk))
-        }
-      }
-    }
-    fetchData()
-  }, [])
+				const decoder = new TextDecoder();
+				while (isActive) {
+					const { done, value } = await reader.read();
+					if (done || !value) break;
+
+					for (const chunk of decoder
+						.decode(value, { stream: true })
+						.split("\n")
+						.filter((chunk) => chunk.length > 0)) {
+						if (!isActive) {
+							return;
+						}
+
+						collection.insert(JSON.parse(chunk));
+					}
+				}
+			} catch (error) {
+				if (error instanceof Error && error.name === "AbortError") {
+					return;
+				}
+
+				console.error("Failed to stream chat data", error);
+			}
+		};
+
+		void fetchData();
+
+		return () => {
+			isActive = false;
+			controller.abort();
+		};
+	}, [collection, url]);
 }
 
 export function useChat() {
-  useStreamConnection('/demo/db-chat-api', messagesCollection)
+	useStreamConnection("/demo/db-chat-api", messagesCollection);
 
-  const sendMessage = (message: string, user: string) => {
-    fetch('/demo/db-chat-api', {
-      method: 'POST',
-      body: JSON.stringify({ text: message.trim(), user: user.trim() }),
-    })
-  }
+	const sendMessage = (message: string, user: string) => {
+		fetch("/demo/db-chat-api", {
+			method: "POST",
+			body: JSON.stringify({ text: message.trim(), user: user.trim() }),
+		});
+	};
 
-  return { sendMessage }
+	return { sendMessage };
 }
 
 export function useMessages() {
-  const { data: messages } = useLiveQuery((q) =>
-    q.from({ message: messagesCollection }).select(({ message }) => ({
-      ...message,
-    })),
-  )
+	const { data: messages } = useLiveQuery((q) =>
+		q.from({ message: messagesCollection }).select(({ message }) => ({
+			...message,
+		})),
+	);
 
-  return messages as Message[]
+	return messages as Message[];
 }

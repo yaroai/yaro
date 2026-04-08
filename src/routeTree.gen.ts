@@ -10,11 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as HomeRouteImport } from './routes/home'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HomeIndexRouteImport } from './routes/home.index'
+import { Route as HomeMessagesRouteImport } from './routes/home.messages'
+import { Route as HomeLeadsRouteImport } from './routes/home.leads'
+import { Route as HomeEmailsRouteImport } from './routes/home.emails'
+import { Route as HomeCallsRouteImport } from './routes/home.calls'
 
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -22,30 +33,97 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HomeIndexRoute = HomeIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeMessagesRoute = HomeMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeLeadsRoute = HomeLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeEmailsRoute = HomeEmailsRouteImport.update({
+  id: '/emails',
+  path: '/emails',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeCallsRoute = HomeCallsRouteImport.update({
+  id: '/calls',
+  path: '/calls',
+  getParentRoute: () => HomeRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/home': typeof HomeRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/home/calls': typeof HomeCallsRoute
+  '/home/emails': typeof HomeEmailsRoute
+  '/home/leads': typeof HomeLeadsRoute
+  '/home/messages': typeof HomeMessagesRoute
+  '/home/': typeof HomeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sign-in': typeof SignInRoute
+  '/home/calls': typeof HomeCallsRoute
+  '/home/emails': typeof HomeEmailsRoute
+  '/home/leads': typeof HomeLeadsRoute
+  '/home/messages': typeof HomeMessagesRoute
+  '/home': typeof HomeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/home': typeof HomeRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/home/calls': typeof HomeCallsRoute
+  '/home/emails': typeof HomeEmailsRoute
+  '/home/leads': typeof HomeLeadsRoute
+  '/home/messages': typeof HomeMessagesRoute
+  '/home/': typeof HomeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sign-in'
+  fullPaths:
+    | '/'
+    | '/home'
+    | '/sign-in'
+    | '/home/calls'
+    | '/home/emails'
+    | '/home/leads'
+    | '/home/messages'
+    | '/home/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sign-in'
-  id: '__root__' | '/' | '/sign-in'
+  to:
+    | '/'
+    | '/sign-in'
+    | '/home/calls'
+    | '/home/emails'
+    | '/home/leads'
+    | '/home/messages'
+    | '/home'
+  id:
+    | '__root__'
+    | '/'
+    | '/home'
+    | '/sign-in'
+    | '/home/calls'
+    | '/home/emails'
+    | '/home/leads'
+    | '/home/messages'
+    | '/home/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HomeRoute: typeof HomeRouteWithChildren
   SignInRoute: typeof SignInRoute
 }
 
@@ -58,6 +136,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -65,11 +150,65 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/home/': {
+      id: '/home/'
+      path: '/'
+      fullPath: '/home/'
+      preLoaderRoute: typeof HomeIndexRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/home/messages': {
+      id: '/home/messages'
+      path: '/messages'
+      fullPath: '/home/messages'
+      preLoaderRoute: typeof HomeMessagesRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/home/leads': {
+      id: '/home/leads'
+      path: '/leads'
+      fullPath: '/home/leads'
+      preLoaderRoute: typeof HomeLeadsRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/home/emails': {
+      id: '/home/emails'
+      path: '/emails'
+      fullPath: '/home/emails'
+      preLoaderRoute: typeof HomeEmailsRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/home/calls': {
+      id: '/home/calls'
+      path: '/calls'
+      fullPath: '/home/calls'
+      preLoaderRoute: typeof HomeCallsRouteImport
+      parentRoute: typeof HomeRoute
+    }
   }
 }
 
+interface HomeRouteChildren {
+  HomeCallsRoute: typeof HomeCallsRoute
+  HomeEmailsRoute: typeof HomeEmailsRoute
+  HomeLeadsRoute: typeof HomeLeadsRoute
+  HomeMessagesRoute: typeof HomeMessagesRoute
+  HomeIndexRoute: typeof HomeIndexRoute
+}
+
+const HomeRouteChildren: HomeRouteChildren = {
+  HomeCallsRoute: HomeCallsRoute,
+  HomeEmailsRoute: HomeEmailsRoute,
+  HomeLeadsRoute: HomeLeadsRoute,
+  HomeMessagesRoute: HomeMessagesRoute,
+  HomeIndexRoute: HomeIndexRoute,
+}
+
+const HomeRouteWithChildren = HomeRoute._addFileChildren(HomeRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HomeRoute: HomeRouteWithChildren,
   SignInRoute: SignInRoute,
 }
 export const routeTree = rootRouteImport

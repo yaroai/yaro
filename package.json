@@ -2,14 +2,21 @@
   "name": "yaro",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
   "imports": {
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "dotenv -e .env.local -- concurrently -k -n client,server \"vite dev --port 3000\" \"nitro dev --port 3001\"",
+    "dev": "dotenv -e .env -- concurrently -k -n client,server \"vite dev --port 3000\" \"nitro dev --port 3001\"",
+    "mastra:dev": "dotenv -e .env -- bun run --cwd apps/mastra dev",
+    "mastra:build": "bun run --cwd apps/mastra build",
     "build": "vite build && nitro build",
     "preview": "nitro preview",
     "test": "vitest run",
+    "db:generate": "bun run scripts/better-auth-generate.ts",
+    "db:migrate": "bun run scripts/better-auth-migrate.ts",
     "format": "biome format",
     "lint": "biome lint",
     "check": "biome check",
