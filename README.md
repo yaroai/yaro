@@ -9,6 +9,8 @@ bun install
 bun --bun run dev
 ```
 
+Open the app at `http://localhost:3001`.
+
 # Building For Production
 
 To build this application for production:
@@ -95,7 +97,9 @@ console.log(env.VITE_APP_TITLE);
    bunx --bun @better-auth/cli secret
    ```
 
-2. Visit the [Better Auth documentation](https://www.better-auth.com) to unlock the full potential of authentication in your app.
+2. For local development, use `BETTER_AUTH_URL=http://localhost:3001` if you set it explicitly.
+
+3. Visit the [Better Auth documentation](https://www.better-auth.com) to unlock the full potential of authentication in your app.
 
 ### Adding a Database (Optional)
 

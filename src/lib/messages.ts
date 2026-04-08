@@ -29,6 +29,6 @@ export const inboundMessagesQueryOptions = () =>
 			const payload = (await response.json()) as InboundMessagesResponse;
 			return payload.messages;
 		},
-		refetchInterval: 15_000,
+		refetchInterval: 5_000,
 		staleTime: 10_000,
 	});

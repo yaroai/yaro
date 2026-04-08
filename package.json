@@ -9,7 +9,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "dotenv -e .env -- concurrently -k -n client,server \"vite dev --port 3000\" \"nitro dev --port 3001\"",
+    "dev": "dotenv -e .env -- concurrently -k -n client-build,server \"vite build --watch\" \"nitro dev --port 3001\"",
     "mastra:dev": "dotenv -e .env -- bun run --cwd apps/mastra dev",
     "mastra:build": "bun run --cwd apps/mastra build",
     "build": "vite build && nitro build",
