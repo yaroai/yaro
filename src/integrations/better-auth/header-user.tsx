@@ -1,14 +1,21 @@
-import { authClient } from "#/lib/auth-client";
 import { Link } from "@tanstack/react-router";
 
-export default function BetterAuthHeader() {
-	const { data: session, isPending } = authClient.useSession();
+import { authClient } from "#/lib/auth-client";
 
+type BetterAuthHeaderProps = {
+	isAuthenticated: boolean;
+	isPending: boolean;
+};
+
+export default function BetterAuthHeader({
+	isAuthenticated,
+	isPending,
+}: BetterAuthHeaderProps) {
 	if (isPending) {
 		return <div className="h-9 w-16 animate-pulse rounded bg-neutral-100" />;
 	}
 
-	if (session?.user) {
+	if (isAuthenticated) {
 		return (
 			<button
 				type="button"

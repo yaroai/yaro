@@ -1,0 +1,135 @@
+{
+  "status": "patched",
+  "summary": "Completing onboarding now starts a non-blocking Gmail sync when the mailbox is connected but never synced, and the full-sync fallback window is widened from 25 to 50 messages.",
+  "expected_behavior": "When a user finishes onboarding with Gmail connected, Yaro should immediately kick off a non-blocking first Gmail sync and ingest the 50 most recent emails.",
+  "actual_behavior": "The onboarding submit path only marks `hasSeenOnboarding` and navigates home. No Gmail sync request is started, so the mailbox remains `never_synced` until the user manually triggers sync. When a full sync does run, it only fetches 25 recent messages.",
+  "scope": {
+    "cwd": "/Users/josiah/Dev/yaro",
+    "entrypoint": "Onboarding completion flow in src/routes/__root.tsx and Gmail sync fallback logic in src/server/gmail.ts",
+    "environment": "local/dev"
+  },
+  "first_principles": [
+    "Finishing onboarding is an explicit user action, so starting the first sync belongs in that event handler rather than in a follow-up effect.",
+    "The first/full Gmail sync path is the only place that determines how many historical messages we ingest before incremental history-based sync can take over.",
+    "Background sync should not block onboarding completion, but the UI cache should still reflect that syncing has started."
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The onboarding bug exists because `markOnboardingSeen` updates the user and navigates without firing any Gmail sync mutation or request.",
+      "confidence": "high",
+      "evidence_for": [
+        "src/routes/__root.tsx only POSTs `/api/auth/update-user`, refetches session, closes the modal, and navigates to `/home`.",
+        "There is no call to `runGmailSync`, `/api/gmail/sync`, or any related background-start helper in the onboarding submit path."
+      ],
+      "evidence_against": [],
+      "status": "resolved"
+    },
+    {
+      "id": "H2",
+      "statement": "The 25-email cap comes from the server-side fallback sync path used on first sync or invalid history recovery.",
+      "confidence": "high",
+      "evidence_for": [
+        "src/server/gmail.ts passes `limit: 25` to `fetchRecentParsedGmailMessages` both when there is no stored history ID and when Gmail history is invalid."
+      ],
+      "evidence_against": [],
+      "status": "resolved"
+    }
+  ],
+  "instrumentation": [
+    {
+      "location": "src/routes/__root.tsx",
+      "purpose": "Start the first Gmail sync from the onboarding completion event and optimistically reflect the syncing state in the shared Gmail query cache.",
+      "fields": [
+        "gmailStatus.connected",
+        "gmailStatus.lastSyncStatus",
+        "background_sync_started"
+      ]
+    },
+    {
+      "location": "src/server/gmail.ts",
+      "purpose": "Increase the full-sync/fallback fetch window to the newest 50 messages.",
+      "fields": [
+        "reason",
+        "synced_count",
+        "last_history_id"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "timestamp": "2026-04-12T11:56:17-07:00",
+      "source": "agent",
+      "kind": "observation",
+      "message": "Inspected the onboarding completion handler and confirmed it never starts Gmail sync.",
+      "data": {
+        "file": "/Users/josiah/Dev/yaro/src/routes/__root.tsx",
+        "function": "markOnboardingSeen"
+      }
+    },
+    {
+      "timestamp": "2026-04-12T11:56:17-07:00",
+      "source": "agent",
+      "kind": "observation",
+      "message": "Inspected the server sync path and confirmed first/full sync only fetches 25 messages today.",
+      "data": {
+        "file": "/Users/josiah/Dev/yaro/src/server/gmail.ts",
+        "limit_occurrences": [
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-04-12T11:59:00-07:00",
+      "source": "agent",
+      "kind": "edit",
+      "message": "Patched onboarding completion to optimistically mark Gmail as syncing and fire a background sync request tagged as onboarding.",
+      "data": {
+        "files": [
+          "/Users/josiah/Dev/yaro/src/routes/__root.tsx",
+          "/Users/josiah/Dev/yaro/src/lib/gmail.ts",
+          "/Users/josiah/Dev/yaro/server/routes/api/gmail/sync.post.ts"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-04-12T12:00:00-07:00",
+      "source": "agent",
+      "kind": "edit",
+      "message": "Raised the default recent-message sync window to 50 and aligned Gmail tests with the new behavior.",
+      "data": {
+        "files": [
+          "/Users/josiah/Dev/yaro/src/server/gmail.ts",
+          "/Users/josiah/Dev/yaro/src/server/gmail.test.ts",
+          "/Users/josiah/Dev/yaro/src/lib/gmail.test.ts"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-04-12T12:00:00-07:00",
+      "source": "agent",
+      "kind": "verification",
+      "message": "Targeted Gmail tests passed after the patch. Full typecheck still fails, but only in unrelated pre-existing files outside the Gmail/onboarding flow.",
+      "data": {
+        "tests": [
+          "bun run test -- /Users/josiah/Dev/yaro/src/lib/gmail.test.ts /Users/josiah/Dev/yaro/src/server/gmail.test.ts"
+        ],
+        "remaining_tsc_errors": [
+          "/Users/josiah/Dev/yaro/server/routes/api/webhooks/sendblue.post.ts",
+          "/Users/josiah/Dev/yaro/src/routes/home.index.tsx",
+          "/Users/josiah/Dev/yaro/src/routes/privacy.tsx",
+          "/Users/josiah/Dev/yaro/src/routes/terms.tsx"
+        ]
+      }
+    }
+  ],
+  "next_user_steps": [
+    "After the patch is in place, connect Gmail during onboarding and click Next to finish onboarding.",
+    "Open `/home/emails` right after onboarding and confirm the status moves to syncing without needing to press Sync now.",
+    "Verify the message count grows toward 50 on the initial sync."
+  ],
+  "next_agent_steps": [
+    "If the user still does not see messages, inspect the `/api/gmail/sync` response and the Gmail status payload immediately after onboarding to verify whether sync is erroring or returning zero messages from Google."
+  ]
+}

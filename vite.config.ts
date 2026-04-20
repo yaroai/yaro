@@ -1,13 +1,23 @@
-import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import tanstackRouter from "@tanstack/router-plugin/vite";
-import tsconfigPaths from "vite-tsconfig-paths";
-
 import viteReact from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vite";
+import tsconfigPaths from "vite-tsconfig-paths";
 import neon from "./neon-vite-plugin.ts";
 
 const config = defineConfig(({ command }) => ({
+	server:
+		command === "serve" && process.env.DEV_BACKEND_URL
+			? {
+					host: "0.0.0.0",
+					proxy: {
+						"/api": {
+							target: process.env.DEV_BACKEND_URL,
+						},
+					},
+				}
+			: undefined,
 	plugins: [
 		command === "serve" ? tanstackRouter() : null,
 		command === "serve" ? devtools() : null,
